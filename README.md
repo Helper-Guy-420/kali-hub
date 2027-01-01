@@ -18,8 +18,11 @@ whatever you want to put there.
 - **Signal strength** in the top-right of the feed: bars + live
   `fps · ping ms`, colour-coded green / yellow / red, auto-reconnects
   if the stream drops
-- **Thumb-stick joystick** (`MOVE CAMERA`) bottom-left for PTZ cameras —
-  drag to pan/tilt, release to stop
+- **Full screen button** (`FULL SCREEN`) in the bottom-left corner of
+  every camera — tap it and the camera fills the whole screen; tap the
+  same button again (`EXIT FULL`) to come back to the dashboard
+- **Thumb-stick joystick** (`MOVE CAMERA`) bottom-left, beside the
+  full screen button, for PTZ cameras — drag to pan/tilt, release to stop
 - **Zoom + / −** bottom-right (digital zoom in the page, 1.0x–3.0x)
 - **Clock + date** top-left, **weather pill** top-right (your town)
 - **Three side cards** — default CPU TEMP, GPU TEMP + fan %, and
