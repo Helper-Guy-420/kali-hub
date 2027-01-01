@@ -8,23 +8,52 @@ window.KALI_HUB_CONFIG = {
   longitude: -82.60,
   timezone: "America/Toronto",
 
-  // --- Camera (the main panel) ---
-  camera: {
-    label: "GARAGE · LIVE",
-    // MJPEG stream URL from your own server, e.g. "garage.mjpg?k=YOUR_KEY"
-    // Leave empty to show a placeholder until you wire your camera up.
-    streamUrl: "",
-    // Optional JSON endpoint: { "fps": 9.4, "ping_ms": 12 }
-    // Drives the signal bars in the top-right of the feed. "" = hide.
-    signalUrl: "signal.json",
-    // Optional PTZ endpoint for the joystick. POSTs JSON:
-    // { "x": -1..1, "y": -1..1, "z": -1..1, "stop": true/false }
-    // Your server turns that into ONVIF ContinuousMove/Stop.
-    // "" = joystick hidden. Zoom +/- is digital (in-page) either way.
-    ptzUrl: "",
-    showJoystick: true,
-    showZoom: true
-  },
+  // --- Cameras (the main panel) — up to FOUR total ---
+  // Four spots below. Fill in streamUrl for each camera you have;
+  // spots left empty are skipped. With 2+ cameras filled in, transparent
+  // next/back arrows appear on the feed to switch between them.
+  // No auto-switching — it only changes when you tap an arrow.
+  cameras: [
+    {
+      label: "GARAGE · LIVE",
+      // MJPEG stream URL from your own server, e.g. "garage.mjpg?k=YOUR_KEY"
+      streamUrl: "",
+      // Optional JSON endpoint: { "fps": 9.4, "ping_ms": 12 }
+      // Drives the signal bars in the top-right of the feed. "" = hide.
+      signalUrl: "signal.json",
+      // Optional PTZ endpoint for the joystick. POSTs JSON:
+      // { "x": -1..1, "y": -1..1, "z": -1..1, "stop": true/false }
+      // Your server turns that into ONVIF ContinuousMove/Stop.
+      // "" = joystick hidden. Zoom +/- is digital (in-page) either way.
+      ptzUrl: "",
+      showJoystick: true,
+      showZoom: true
+    },
+    {
+      label: "FRONT DOOR · LIVE",
+      streamUrl: "",
+      signalUrl: "",
+      ptzUrl: "",
+      showJoystick: true,
+      showZoom: true
+    },
+    {
+      label: "CAMERA 3 · LIVE",
+      streamUrl: "",
+      signalUrl: "",
+      ptzUrl: "",
+      showJoystick: true,
+      showZoom: true
+    },
+    {
+      label: "CAMERA 4 · LIVE",
+      streamUrl: "",
+      signalUrl: "",
+      ptzUrl: "",
+      showJoystick: true,
+      showZoom: true
+    }
+  ],
 
   // --- Side cards (right column) ---
   // Put whatever you want here. Each card reads one field from dataUrl

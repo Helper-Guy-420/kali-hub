@@ -12,7 +12,9 @@ whatever you want to put there.
 ## The loadout
 
 - **Live camera feed** (MJPEG) filling the main panel, labelled e.g.
-  `GARAGE · LIVE`
+  `GARAGE · LIVE` — **up to four cameras total**, with transparent
+  next/back arrows (black outline) on the feed to switch between them
+  and a `1 / 4` counter. Tap only, never auto-switching.
 - **Signal strength** in the top-right of the feed: bars + live
   `fps · ping ms`, colour-coded green / yellow / red, auto-reconnects
   if the stream drops
@@ -24,6 +26,15 @@ whatever you want to put there.
   NETWORK · LAN/Wi-Fi with down/up Mbps. No graphs, just big numbers.
 - **No auto-switching**: the dashboard stays put. Motion pop-ups are
   off in this loadout; recording (if you run it) is separate.
+
+## Add up to four cameras
+
+`config.js` has four camera spots in the `cameras` list. Fill in
+`streamUrl` (plus optional `signalUrl` / `ptzUrl`) for each camera you
+have — garage, front door, and two more. Spots left empty are skipped,
+so one camera shows no arrows, and two to four get the transparent
+next/back arrows. Each camera keeps its own label, signal bars,
+joystick, and zoom setting.
 
 ## Make the cards yours
 
@@ -72,7 +83,7 @@ See `examples/temps.example.json` for the default shape.
 ## Setup (outline)
 
 - Install `catt`, `ffmpeg`, Python 3.
-- Edit `config.js`: your town, camera stream URL, card fields.
+- Edit `config.js`: your town, up to four camera stream URLs, card fields.
 - Serve this folder over HTTPS (e.g. Tailscale Funnel) — Nest Hub
   blocks local HTTP pages. Whitelist only the files the Hub needs;
   never serve your whole folder, scripts, or logs.

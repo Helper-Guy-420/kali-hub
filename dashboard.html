@@ -14,6 +14,11 @@
 .camlabel{position:absolute;top:12px;left:14px;color:#2ee6a8;font-weight:800;font-size:19px;text-shadow:0 1px 4px #000;z-index:3}
 .signal{position:absolute;top:10px;right:14px;color:#2ee6a8;font-weight:800;font-size:17px;text-shadow:0 1px 4px #000;z-index:3}
 .signal .bars{letter-spacing:2px}
+.navarrow{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:64px;height:96px;padding:0;border:none;background:transparent;cursor:pointer;touch-action:none}
+.navarrow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px rgba(255,255,255,.75))}
+.navarrow path{fill:none;stroke:#000;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.navprev{left:2px}.navnext{right:2px}
+.camcount{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;color:#fff;font-weight:800;font-size:17px;text-shadow:0 1px 4px #000,0 0 3px #000}
 .joywrap{position:absolute;left:16px;bottom:14px;z-index:3;text-align:center}
 .joylabel,.zoomlabel{background:#2ee6a8;color:#04240f;font-weight:800;font-size:13px;border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:6px}
 .zoomlabel{background:#ffd34d;color:#2a1e00}
@@ -34,9 +39,12 @@
 <div class="pill" id="weather">…</div></div>
 <div class="main">
   <div class="cam" id="cam">
-    <div class="placeholder" id="camplaceholder">Set camera.streamUrl in config.js<br>to show your live camera here</div>
+    <div class="placeholder" id="camplaceholder">Set cameras[0].streamUrl in config.js<br>to show your live camera here</div>
     <img id="camimg" alt="" style="display:none">
     <div class="camlabel" id="camlabel"></div>
+    <button class="navarrow navprev" id="camprev" style="display:none" aria-label="Previous camera"><svg viewBox="0 0 64 96"><path d="M44 14 L18 48 L44 82"/></svg></button>
+    <button class="navarrow navnext" id="camnext" style="display:none" aria-label="Next camera"><svg viewBox="0 0 64 96"><path d="M20 14 L46 48 L20 82"/></svg></button>
+    <div class="camcount" id="camcount" style="display:none"></div>
     <div class="signal" id="signal" style="display:none"><span class="bars" id="bars">▂▄▆█</span> <span id="sigtext"></span></div>
     <div class="joywrap" id="joywrap" style="display:none"><span class="joylabel">MOVE CAMERA</span>
       <div class="joy" id="joy"><div class="knob" id="knob"></div></div></div>
@@ -48,7 +56,13 @@
 <script src="config.js"></script>
 <script>
 var C = window.KALI_HUB_CONFIG || {};
-var cam = C.camera || {};
+// Up to four cameras total. Old single `camera:` config still works.
+// Empty spots (no streamUrl) are skipped, unless none are filled in.
+var allCams = (C.cameras && C.cameras.length ? C.cameras : [C.camera || {}]).slice(0,4);
+var cams = allCams.filter(function(c){return c && c.streamUrl;});
+if(!cams.length) cams = [allCams[0] || {}];
+var camIndex = 0;
+var cam = cams[0];
 function $(id){return document.getElementById(id);}
 function tick(){var d=new Date();
   $('clock').textContent=((d.getHours()+11)%12+1)+':'+String(d.getMinutes()).padStart(2,'0');
@@ -66,15 +80,35 @@ wx();setInterval(wx,600000);
 
 // Camera feed (MJPEG). Auto-reconnect if it drops.
 var img=$('camimg');
-$('camlabel').textContent=cam.label||'CAMERA · LIVE';
-function connectCam(){ if(!cam.streamUrl) return;
+function connectCam(){ if(!cam.streamUrl){
+    img.style.display='none'; img.removeAttribute('src');
+    $('camplaceholder').style.display='flex'; return; }
   img.style.display='block'; $('camplaceholder').style.display='none';
   img.src=cam.streamUrl+(cam.streamUrl.indexOf('?')>=0?'&':'?')+'t='+Date.now(); }
 img.onerror=function(){ setTimeout(connectCam,2000); };
-connectCam();
+
+// Switch cameras with the transparent next/back arrows (2+ cameras only).
+// No auto-switching — only when an arrow is tapped.
+function showCam(i){
+  if(cam.ptzUrl) ptz(0,0,true);
+  camIndex=((i%cams.length)+cams.length)%cams.length;
+  cam=cams[camIndex];
+  $('camlabel').textContent=cam.label||'CAMERA · LIVE';
+  var multi=cams.length>1;
+  $('camprev').style.display=multi?'block':'none';
+  $('camnext').style.display=multi?'block':'none';
+  $('camcount').style.display=multi?'block':'none';
+  $('camcount').textContent=(camIndex+1)+' / '+cams.length;
+  $('signal').style.display='none';
+  $('zoom').style.display=cam.showZoom===false?'none':'block';
+  $('joywrap').style.display=(cam.ptzUrl && cam.showJoystick!==false)?'block':'none';
+  if(typeof setZoom==='function') setZoom(1);
+  connectCam(); signal(); }
+$('camprev').addEventListener('click',function(){showCam(camIndex-1);});
+$('camnext').addEventListener('click',function(){showCam(camIndex+1);});
 
 // Signal strength: bars + fps/ping from your server's signal.json
-async function signal(){ if(!cam.signalUrl) return;
+async function signal(){ if(!cam.signalUrl){ $('signal').style.display='none'; return; }
   try{ var s=await (await fetch(cam.signalUrl)).json();
     $('signal').style.display='block';
     var fps=+s.fps||0, ping=+s.ping_ms||0;
@@ -116,8 +150,7 @@ var zoomLevel=1;
 function setZoom(z){ zoomLevel=Math.min(3,Math.max(1,z));
   img.style.transform='scale('+zoomLevel+')';
   $('zoomlabel').textContent='ZOOM '+zoomLevel.toFixed(1)+'x'; }
-if(cam.showZoom!==false){ $('zoom').style.display='block';
-  var zi,zo;
+{ var zi,zo;
   $('zoomin').addEventListener('pointerdown',function(){setZoom(zoomLevel+.2);
     zi=setInterval(function(){setZoom(zoomLevel+.2);},200);});
   $('zoomout').addEventListener('pointerdown',function(){setZoom(zoomLevel-.2);
@@ -128,8 +161,7 @@ if(cam.showZoom!==false){ $('zoom').style.display='block';
 function ptz(x,y,stop){ if(!cam.ptzUrl) return;
   fetch(cam.ptzUrl,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({x:x,y:y,z:0,stop:!!stop})}).catch(function(){}); }
-if(cam.ptzUrl && cam.showJoystick!==false){ $('joywrap').style.display='block';
-  var joy=$('joy'),knob=$('knob'),active=false,last=0,keep=null,cur={x:0,y:0};
+{ var joy=$('joy'),knob=$('knob'),active=false,last=0,keep=null,cur={x:0,y:0};
   function move(e){ var r=joy.getBoundingClientRect();
     var dx=(e.clientX-r.left-r.width/2)/(r.width/2);
     var dy=(e.clientY-r.top-r.height/2)/(r.height/2);
@@ -145,4 +177,7 @@ if(cam.ptzUrl && cam.showJoystick!==false){ $('joywrap').style.display='block';
     move(e);keep=setInterval(function(){ptz(cur.x,cur.y,false);},250);});
   joy.addEventListener('pointermove',function(e){if(active)move(e);});
   ['pointerup','pointercancel'].forEach(function(ev){joy.addEventListener(ev,end);}); }
+
+// Start on camera 1 (arrows + counter appear if 2-4 cameras are filled in)
+showCam(0);
 </script></body></html>
