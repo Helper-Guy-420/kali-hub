@@ -1,21 +1,148 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=1024,height=600"><title>Kali Dashboard</title><style>
-*{box-sizing:border-box}body{margin:0;position:relative;width:1024px;height:600px;overflow:hidden;background:#0b1020;color:#e8ecff;font-family:Arial,sans-serif}
-#bg{position:absolute;inset:0}.wrap{position:relative;padding:28px}.card{background:rgba(21,29,56,.82)!important}.top{display:flex;justify-content:space-between;align-items:flex-start}.clock{font-size:110px;font-weight:800;line-height:1}.date{font-size:30px;color:#9fb0ff}.brand{font-size:34px;font-weight:800;color:#7CFC9A}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:28px}.card{background:#151d38;border:1px solid #2b3a6b;border-radius:22px;padding:22px;min-height:210px}.label{font-size:20px;color:#9fb0ff;text-transform:uppercase;letter-spacing:2px}.big{font-size:54px;font-weight:800;margin:12px 0}.text{font-size:26px;line-height:1.35}.foot{margin-top:20px;font-size:22px;color:#9fb0ff}
-</style></head><body><canvas id=bg width=1024 height=600></canvas><div class="wrap"><div class="top"><div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div><div class="brand">KALI<br><span style="color:#e8ecff;font-size:22px">No Gemini. Our screen.</span></div></div>
-<div class="grid"><div class="card"><div class="label">Leamington weather</div><div class="big" id="temp">--°C</div><div class="text" id="weather">Loading…</div></div>
-<div class="card"><div class="label">Onyx / bounty</div><div class="big">Connecteam</div><div class="text">Next: B company + member, cross-company replay.</div></div>
-<div class="card"><div class="label">Today</div><div class="big">Focus</div><div class="text">One target. Prove B separate. A marker or it doesn’t count.</div></div></div>
-<div class="foot">Cast from Aaron’s PC • updates every minute</div></div>
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=1024,height=600">
+<title>Kali Hub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:1024px;height:600px;overflow:hidden;background:#0b1020;color:#e8ecff;font-family:Arial,sans-serif}
+.wrap{padding:18px 22px}.top{display:flex;justify-content:space-between;align-items:center}
+.clock{font-size:56px;font-weight:800;line-height:1}.date{font-size:24px;color:#9fb0ff;margin-left:14px}
+.pill{background:#1d3a8f;color:#ffd34d;font-weight:800;font-size:22px;padding:10px 20px;border-radius:999px}
+.main{display:flex;gap:16px;margin-top:14px}
+.cam{position:relative;flex:1;height:462px;background:#05070f;border:1px solid #2b3a6b;border-radius:18px;overflow:hidden}
+.cam img{width:100%;height:100%;object-fit:cover;transform-origin:center}
+.cam .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb0ff;font-size:24px;text-align:center;padding:30px}
+.camlabel{position:absolute;top:12px;left:14px;color:#2ee6a8;font-weight:800;font-size:19px;text-shadow:0 1px 4px #000;z-index:3}
+.signal{position:absolute;top:10px;right:14px;color:#2ee6a8;font-weight:800;font-size:17px;text-shadow:0 1px 4px #000;z-index:3}
+.signal .bars{letter-spacing:2px}
+.joywrap{position:absolute;left:16px;bottom:14px;z-index:3;text-align:center}
+.joylabel,.zoomlabel{background:#2ee6a8;color:#04240f;font-weight:800;font-size:13px;border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:6px}
+.zoomlabel{background:#ffd34d;color:#2a1e00}
+.joy{width:132px;height:132px;border:4px solid #2ee6a8;border-radius:50%;position:relative;background:rgba(5,20,14,.45);touch-action:none}
+.joy:before,.joy:after{content:"";position:absolute;background:rgba(46,230,168,.5)}
+.joy:before{left:50%;top:8px;bottom:8px;width:2px}.joy:after{top:50%;left:8px;right:8px;height:2px}
+.knob{width:54px;height:54px;border-radius:50%;background:#2ee6a8;position:absolute;left:35px;top:35px}
+.zoom{position:absolute;right:16px;bottom:14px;z-index:3;text-align:center}
+.zoom button{display:block;width:62px;height:62px;border-radius:50%;border:3px solid #ffd34d;background:rgba(30,24,0,.5);color:#ffd34d;font-size:32px;font-weight:800;margin-top:8px;touch-action:none}
+.cards{width:252px;display:flex;flex-direction:column;gap:14px}
+.card{background:#151d38;border:1px solid #2b3a6b;border-radius:18px;padding:16px 18px;flex:1}
+.card .label{font-size:19px;font-weight:800;text-transform:uppercase}
+.card .badge{font-size:15px;color:#9fb0ff;font-weight:700;margin-left:8px;text-transform:none}
+.card .big{font-size:54px;font-weight:800;line-height:1.1}
+.card .sub{font-size:17px;color:#c6cffb}
+</style></head><body><div class="wrap">
+<div class="top"><div><span class="clock" id="clock">--:--</span><span class="date" id="date"></span></div>
+<div class="pill" id="weather">…</div></div>
+<div class="main">
+  <div class="cam" id="cam">
+    <div class="placeholder" id="camplaceholder">Set camera.streamUrl in config.js<br>to show your live camera here</div>
+    <img id="camimg" alt="" style="display:none">
+    <div class="camlabel" id="camlabel"></div>
+    <div class="signal" id="signal" style="display:none"><span class="bars" id="bars">▂▄▆█</span> <span id="sigtext"></span></div>
+    <div class="joywrap" id="joywrap" style="display:none"><span class="joylabel">MOVE CAMERA</span>
+      <div class="joy" id="joy"><div class="knob" id="knob"></div></div></div>
+    <div class="zoom" id="zoom" style="display:none"><span class="zoomlabel" id="zoomlabel">ZOOM</span>
+      <button id="zoomin">+</button><button id="zoomout">−</button></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</div></div>
+<script src="config.js"></script>
 <script>
-function tick(){const d=new Date();clock.textContent=((d.getHours()+11)%12+1)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?' PM':' AM');date.textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});}tick();setInterval(tick,1000);
-async function wx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=42.05&longitude=-82.60&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FToronto');const j=await r.json();temp.textContent=Math.round(j.current.temperature_2m)+'°C';setBg(j.current.weather_code,j.current.wind_speed_10m);weather.textContent=mode.toUpperCase()+' • High '+Math.round(j.daily.temperature_2m_max[0])+'° / Low '+Math.round(j.daily.temperature_2m_min[0])+'° • Rain '+j.daily.precipitation_probability_max[0]+'% • Wind '+Math.round(j.current.wind_speed_10m)+' km/h';}catch(e){setBg(j.current.weather_code,j.current.wind_speed_10m);weather.textContent='Weather unavailable';}}wx();setInterval(wx,600000);
+var C = window.KALI_HUB_CONFIG || {};
+var cam = C.camera || {};
+function $(id){return document.getElementById(id);}
+function tick(){var d=new Date();
+  $('clock').textContent=((d.getHours()+11)%12+1)+':'+String(d.getMinutes()).padStart(2,'0');
+  $('date').textContent=d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});}
+tick();setInterval(tick,1000);
 
-let mode='cloud',parts=Array.from({length:140},()=>({x:Math.random()*1024,y:Math.random()*600,s:1+Math.random()*3,v:1+Math.random()*3}));
-function setBg(code,wind){mode=wind>=25?'wind':[71,73,75,77,85,86].includes(code)?'snow':[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)?'rain':code<=1?'sun':'cloud';}
-function draw(){const c=bg.getContext('2d');const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,mode=='sun'?'#123a6b':'#0b1020');g.addColorStop(1,mode=='sun'?'#3a2a12':'#10182e');c.fillStyle=g;c.fillRect(0,0,1024,600);
-if(mode=='sun'){c.fillStyle='#ffd34d';c.beginPath();c.arc(880,105,58,0,7);c.fill();c.strokeStyle='rgba(255,211,77,.7)';c.lineWidth=6;for(let i=0;i<12;i++){let a=i*Math.PI/6+Date.now()/4000;c.beginPath();c.moveTo(880+Math.cos(a)*72,105+Math.sin(a)*72);c.lineTo(880+Math.cos(a)*98,105+Math.sin(a)*98);c.stroke();}}
-if(mode=='cloud'||mode=='rain'||mode=='snow'){c.fillStyle='rgba(210,220,255,.28)';for(let i=0;i<7;i++){let x=(i*190+Date.now()/90)%1250-120,y=55+(i%3)*48;c.beginPath();c.ellipse(x,y,95,34,0,0,7);c.ellipse(x+55,y+8,75,28,0,0,7);c.fill();}}
-parts.forEach(p=>{if(mode=='rain'){c.strokeStyle='rgba(140,190,255,.75)';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-5,p.y+18);c.stroke();p.y+=9*p.v;p.x-=2;}else if(mode=='snow'){c.fillStyle='white';c.beginPath();c.arc(p.x,p.y,p.s+1,0,7);c.fill();p.y+=p.v;p.x+=Math.sin(Date.now()/700+p.y)*.7;}else if(mode=='wind'){c.strokeStyle='rgba(180,230,255,.65)';c.lineWidth=3;c.beginPath();c.moveTo(p.x,p.y);c.quadraticCurveTo(p.x+45,p.y-14,p.x+95,p.y);c.stroke();p.x+=8*p.v;}else{p.x+=.25;}
-if(p.y>610){p.y=-10;p.x=Math.random()*1024}if(p.x>1120){p.x=-110;p.y=Math.random()*600}});
-requestAnimationFrame(draw);}draw();
+// Weather pill
+async function wx(){try{
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+C.latitude+'&longitude='+C.longitude+
+        '&current=temperature_2m&timezone='+encodeURIComponent(C.timezone||'auto');
+  var j=await (await fetch(u)).json();
+  $('weather').textContent=(C.place||'')+' '+Math.round(j.current.temperature_2m)+'°C';
+}catch(e){$('weather').textContent=C.place||'';}}
+wx();setInterval(wx,600000);
+
+// Camera feed (MJPEG). Auto-reconnect if it drops.
+var img=$('camimg');
+$('camlabel').textContent=cam.label||'CAMERA · LIVE';
+function connectCam(){ if(!cam.streamUrl) return;
+  img.style.display='block'; $('camplaceholder').style.display='none';
+  img.src=cam.streamUrl+(cam.streamUrl.indexOf('?')>=0?'&':'?')+'t='+Date.now(); }
+img.onerror=function(){ setTimeout(connectCam,2000); };
+connectCam();
+
+// Signal strength: bars + fps/ping from your server's signal.json
+async function signal(){ if(!cam.signalUrl) return;
+  try{ var s=await (await fetch(cam.signalUrl)).json();
+    $('signal').style.display='block';
+    var fps=+s.fps||0, ping=+s.ping_ms||0;
+    var level=fps>=7?4:fps>=4?3:fps>=1.5?2:fps>0?1:0;
+    $('bars').textContent='▂▄▆█'.slice(0,level)+'▁'.repeat(4-level);
+    $('sigtext').textContent=fps.toFixed(1)+' fps · '+Math.round(ping)+'ms';
+    $('signal').style.color=level>=3?'#2ee6a8':level>=2?'#ffd34d':'#ff5c5c';
+    if(fps===0) connectCam();
+  }catch(e){} }
+signal();setInterval(signal,2000);
+
+// Side cards — whatever you configured in config.js
+var cardEls=(C.cards||[]).map(function(card){
+  var el=document.createElement('div');el.className='card';
+  el.innerHTML='<div class="label"></div><div class="big">--</div><div class="sub"></div>';
+  el.querySelector('.label').style.color=card.color||'#9fb0ff';
+  $('cards').appendChild(el);return el;});
+function dig(obj,path){return path?path.split('.').reduce(function(o,k){return o==null?o:o[k];},obj):undefined;}
+async function data(){ var j={};
+  if(C.dataUrl){ try{j=await (await fetch(C.dataUrl)).json();}catch(e){} }
+  (C.cards||[]).forEach(function(card,i){ var el=cardEls[i];
+    var label=card.label||''; var lf=dig(j,card.labelField);
+    if(lf) label+=' · '+lf;
+    var badge=dig(j,card.badgeField);
+    el.querySelector('.label').innerHTML='';
+    el.querySelector('.label').textContent=label;
+    if(badge!=null){var b=document.createElement('span');b.className='badge';
+      b.textContent=badge+(card.badgeSuffix||'');el.querySelector('.label').appendChild(b);}
+    var v=card.value!=null?card.value:dig(j,card.field);
+    el.querySelector('.big').textContent=
+      v==null?'--':(typeof v==='number'?v.toFixed(card.decimals||0):v)+(card.unit||'');
+    var sub=card.sub||''; var sf=dig(j,card.subField);
+    if(sf!=null) sub=(card.subPrefix||'')+sf+(card.subSuffix||'');
+    el.querySelector('.sub').textContent=sub; }); }
+data();setInterval(data,2000);
+
+// PTZ joystick + digital zoom
+var zoomLevel=1;
+function setZoom(z){ zoomLevel=Math.min(3,Math.max(1,z));
+  img.style.transform='scale('+zoomLevel+')';
+  $('zoomlabel').textContent='ZOOM '+zoomLevel.toFixed(1)+'x'; }
+if(cam.showZoom!==false){ $('zoom').style.display='block';
+  var zi,zo;
+  $('zoomin').addEventListener('pointerdown',function(){setZoom(zoomLevel+.2);
+    zi=setInterval(function(){setZoom(zoomLevel+.2);},200);});
+  $('zoomout').addEventListener('pointerdown',function(){setZoom(zoomLevel-.2);
+    zo=setInterval(function(){setZoom(zoomLevel-.2);},200);});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    $('zoomin').addEventListener(ev,function(){clearInterval(zi);});
+    $('zoomout').addEventListener(ev,function(){clearInterval(zo);});}); }
+function ptz(x,y,stop){ if(!cam.ptzUrl) return;
+  fetch(cam.ptzUrl,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({x:x,y:y,z:0,stop:!!stop})}).catch(function(){}); }
+if(cam.ptzUrl && cam.showJoystick!==false){ $('joywrap').style.display='block';
+  var joy=$('joy'),knob=$('knob'),active=false,last=0,keep=null,cur={x:0,y:0};
+  function move(e){ var r=joy.getBoundingClientRect();
+    var dx=(e.clientX-r.left-r.width/2)/(r.width/2);
+    var dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+    var m=Math.min(1,Math.hypot(dx,dy)); if(m<0.12){dx=0;dy=0;}
+    else{var a=Math.atan2(dy,dx);dx=Math.cos(a)*m;dy=Math.sin(a)*m;}
+    knob.style.left=(35+dx*36)+'px';knob.style.top=(35+dy*36)+'px';
+    cur={x:dx,y:-dy};
+    var now=Date.now(); if(now-last>110){last=now;ptz(cur.x,cur.y,false);} }
+  function end(){ if(!active)return; active=false;clearInterval(keep);
+    knob.style.left='35px';knob.style.top='35px';ptz(0,0,true); }
+  joy.addEventListener('pointerdown',function(e){active=true;
+    try{joy.setPointerCapture(e.pointerId);}catch(err){}
+    move(e);keep=setInterval(function(){ptz(cur.x,cur.y,false);},250);});
+  joy.addEventListener('pointermove',function(e){if(active)move(e);});
+  ['pointerup','pointercancel'].forEach(function(ev){joy.addEventListener(ev,end);}); }
 </script></body></html>

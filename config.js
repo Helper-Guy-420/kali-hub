@@ -1,0 +1,42 @@
+// Kali Hub configuration — edit THIS file, not dashboard.html.
+// No passwords or secret keys in here. Keep camera credentials on your
+// server side; the browser only ever sees the stream URL you give it.
+window.KALI_HUB_CONFIG = {
+  // Weather pill (top right). Set your own town + coordinates.
+  place: "Your Town",
+  latitude: 42.05,
+  longitude: -82.60,
+  timezone: "America/Toronto",
+
+  // --- Camera (the main panel) ---
+  camera: {
+    label: "GARAGE · LIVE",
+    // MJPEG stream URL from your own server, e.g. "garage.mjpg?k=YOUR_KEY"
+    // Leave empty to show a placeholder until you wire your camera up.
+    streamUrl: "",
+    // Optional JSON endpoint: { "fps": 9.4, "ping_ms": 12 }
+    // Drives the signal bars in the top-right of the feed. "" = hide.
+    signalUrl: "signal.json",
+    // Optional PTZ endpoint for the joystick. POSTs JSON:
+    // { "x": -1..1, "y": -1..1, "z": -1..1, "stop": true/false }
+    // Your server turns that into ONVIF ContinuousMove/Stop.
+    // "" = joystick hidden. Zoom +/- is digital (in-page) either way.
+    ptzUrl: "",
+    showJoystick: true,
+    showZoom: true
+  },
+
+  // --- Side cards (right column) ---
+  // Put whatever you want here. Each card reads one field from dataUrl
+  // JSON (dot paths work, e.g. "pc.cpu"), or shows a fixed `value`.
+  // Add, remove, rename, recolour freely — three is just the default.
+  dataUrl: "temps.json",
+  cards: [
+    { label: "CPU TEMP", field: "cpu", unit: "°", sub: "Celsius", color: "#ff8c42" },
+    { label: "GPU TEMP", field: "gpu", unit: "°", sub: "Celsius", color: "#2ee6a8",
+      badgeField: "fan", badgeSuffix: "% fan" },
+    { label: "NETWORK", labelField: "netlabel", field: "net_down", unit: "",
+      subField: "net_up", subPrefix: "Mbps down · ", subSuffix: " up",
+      decimals: 1, color: "#ffd34d" }
+  ]
+};
