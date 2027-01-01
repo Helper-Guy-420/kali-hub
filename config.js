@@ -8,6 +8,12 @@ window.KALI_HUB_CONFIG = {
   longitude: -82.60,
   timezone: "America/Toronto",
 
+  // --- Night mode ---
+  // Auto-dims the whole dashboard (camera included) between these
+  // hours, 24h clock. Tap the NIGHT button on screen to cycle
+  // AUTO -> ON -> OFF. dim: 0 = no dimming, 0.48 = about half dark.
+  night: { startHour: 22, endHour: 7, dim: 0.48 },
+
   // --- Cameras (the main panel) — up to FOUR total ---
   // Four spots below. Fill in streamUrl for each camera you have;
   // spots left empty are skipped. With 2+ cameras filled in, transparent

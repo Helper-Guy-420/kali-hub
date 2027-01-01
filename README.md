@@ -21,6 +21,9 @@ whatever you want to put there.
 - **Full screen button** (`FULL SCREEN`) in the bottom-left corner of
   every camera — tap it and the camera fills the whole screen; tap the
   same button again (`EXIT FULL`) to come back to the dashboard
+- **Night mode** (`☾ NIGHT AUTO` button, top right): auto-dims
+  the whole dashboard between 10 PM and 7 AM (hours + dim
+  level set in `config.js`). Tap to cycle AUTO → ON → OFF.
 - **Thumb-stick joystick** (`MOVE CAMERA`) bottom-left, beside the
   full screen button, for PTZ cameras — drag to pan/tilt, release to stop
 - **Zoom + / −** bottom-right (digital zoom in the page, 1.0x–3.0x)
